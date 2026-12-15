@@ -12,6 +12,7 @@ import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
 import androidx.exifinterface.media.ExifInterface
 import com.lx.simplewatermarkcamera.R
+import com.lx.simplewatermarkcamera.domain.BearingFormatter
 import com.lx.simplewatermarkcamera.domain.CaptureMetadata
 import com.lx.simplewatermarkcamera.domain.LogoPosition
 import com.lx.simplewatermarkcamera.domain.LogoSource
@@ -173,11 +174,22 @@ class WatermarkRenderer(private val context: Context? = null) {
             canvas.drawText(dayOfWeekStr, dateX, dateY1.coerceAtMost(maxAllowedBottom), dateSubPaint)
             canvas.drawText(dateStr, dateX, dateY2.coerceAtMost(maxAllowedBottom), dateSubPaint)
 
+            // 日期正下方：方位角（八方位图记录拍摄朝向）
+            if (config.showHeading) {
+                metadata.heading?.let { heading ->
+                    val headingStr = BearingFormatter.display(heading)
+                    val headingY = (dateY2 + dateSubPaint.fontSpacing * 1.1f).coerceAtMost(maxAllowedBottom)
+                    canvas.drawText(headingStr, dateX, headingY, dateSubPaint)
+                }
+            }
+
             y += bigTimePaint.fontSpacing * 1.15f
         }
 
-        // 5. 绘制其它正文行 (地点、天气、坐标、海拔、方位)
-        val filteredLines = content.lines.filter { !it.text.startsWith("🕒") && !it.label.contains("时间") }
+        // 5. 绘制其它正文行 (地点、天气、坐标、海拔；方位已在大字时间块后单独绘制)
+        val filteredLines = content.lines.filter {
+            !it.text.startsWith("🕒") && !it.label.contains("时间") && !it.label.contains("方位")
+        }
         filteredLines.forEach { line ->
             if (y <= maxAllowedBottom) {
                 canvas.drawText(ellipsize(line.text, linePaint, maxTextWidth), textLeft, y, linePaint)
