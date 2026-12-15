@@ -176,32 +176,9 @@ class WatermarkRenderer(private val context: Context? = null) {
             y += bigTimePaint.fontSpacing * 1.15f
         }
 
-        // 5. 三列正文行：地点 | 坐标 | 方位角（并排，防遮挡）
-        val columnLabels = listOf("地点", "坐标", "方位")
-        val columnLines = content.lines.filter { it.label in columnLabels }
-        val columnPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = (24f * scale).coerceAtLeast(12f)
-            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-            setShadowLayer(4.5f, 1.5f, 1.5f, Color.argb((220 * alphaFactor).roundToInt(), 0, 0, 0))
-            alpha = alphaInt
-        }
-        if (columnLines.isNotEmpty() && y <= maxAllowedBottom) {
-            val columnGap = (10f * scale).coerceAtLeast(4f)
-            val columnWidth = ((card.right - textLeft - padding - columnGap * (columnLines.size - 1)) / columnLines.size)
-                .coerceAtLeast(1f)
-            columnLines.forEachIndexed { index, line ->
-                val columnText = ellipsize(line.text, columnPaint, columnWidth)
-                canvas.drawText(columnText, textLeft + index * (columnWidth + columnGap), y, columnPaint)
-            }
-            y += columnPaint.fontSpacing * 1.3f
-        }
-
-        // 6. 其余正文行（海拔等）
+        // 5. 正文行：地点、坐标、方位角各占一行（整行宽，互不遮挡），海拔等随后
         val remainingLines = content.lines.filter {
-            !it.text.startsWith("🕒") &&
-                !it.label.contains("时间") &&
-                it.label !in columnLabels
+            !it.text.startsWith("🕒") && !it.label.contains("时间")
         }
         remainingLines.forEach { line ->
             if (y <= maxAllowedBottom) {
