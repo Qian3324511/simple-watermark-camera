@@ -166,4 +166,59 @@ class CameraViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
     }
+
+    /**
+     * 从相册导入照片（全景图等系统相机拍的图）并加水印。
+     * 导入瞬间取当前定位与方位，水印内容与拍照流程一致。
+     */
+    fun importAndWatermark(uri: Uri) {
+        viewModelScope.launch {
+            mutable.update { it.copy(isCapturing = true, status = "正在导入处理…") }
+            val result = withContext(Dispatchers.IO) {
+                runOperation("导入处理失败") {
+                    val source = copyUriToTempFile(uri)
+                    try {
+                        val config = uiState.value.config
+                        val location = if (config.needsLocation) {
+                            locationRepository.currentOrLastKnownLocation(resolveAddress = config.showAddress)
+                        } else null
+                        val metadata = CaptureMetadata(
+                            capturedAt = Instant.now(),
+                            location = location,
+                            heading = uiState.value.latestHeading,
+                        )
+                        val watermarkedBytes = renderer.renderJpeg(source, config, metadata)
+                        val watermarkedUri = storageRepository.saveJpeg(
+                            bytes = watermarkedBytes,
+                            fileName = PhotoFileNameGenerator.generate(Instant.now(), "WM"),
+                            subFolder = "Watermarked",
+                            locationForExif = if (config.writeGpsExif) location else null,
+                        )
+                        SavedPhotoResult(watermarkedUri, null)
+                    } finally {
+                        source.delete()
+                    }
+                }
+            }
+            when (result) {
+                is OperationResult.Success -> {
+                    mutable.update {
+                        it.copy(isCapturing = false, status = "水印照片已保存", lastResult = result.value)
+                    }
+                }
+                is OperationResult.Failure -> {
+                    mutable.update { it.copy(isCapturing = false, status = result.message) }
+                }
+            }
+        }
+    }
+
+    private fun copyUriToTempFile(uri: Uri): File {
+        val dir = File(getApplication<Application>().cacheDir, "imports").apply { mkdirs() }
+        val file = File(dir, PhotoFileNameGenerator.generate(Instant.now(), "IMPORT"))
+        getApplication<Application>().contentResolver.openInputStream(uri)?.use { input ->
+            file.outputStream().use { output -> input.copyTo(output) }
+        } ?: error("无法读取所选照片")
+        return file
+    }
 }
