@@ -79,6 +79,7 @@ private fun WatermarkCameraApp(viewModel: CameraViewModel = viewModel()) {
                 onCaptureError = viewModel::onCaptureError,
                 onHeading = viewModel::updateHeading,
                 onCycleFlash = viewModel::cycleFlash,
+                onImported = viewModel::importAndWatermark,
             )
             Screen.Settings -> {
                 BackHandler { screen = Screen.Camera }
