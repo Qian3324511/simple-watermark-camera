@@ -148,7 +148,7 @@ object WatermarkLayoutCalculator {
         val desiredHeight = padding * 2 + titleHeight + bigTimeHeight + lineHeight * lineCount.coerceAtLeast(1) + logoExtra
         val maxHeight = (safeHeight * 0.85f).roundToInt().coerceAtLeast(1)
         val height = desiredHeight.coerceAtMost(maxHeight).coerceAtLeast(1)
-        val margin = (shortEdge * 0.03f).roundToInt().coerceAtLeast(12)
+        val margin = (shortEdge * 0.06f).roundToInt().coerceAtLeast(12)
         val width = (safeWidth - margin * 2).coerceAtLeast(1)
         val top = (safeHeight - height - margin).coerceAtLeast(0)
         return RectSpec(margin, top, width, height)
