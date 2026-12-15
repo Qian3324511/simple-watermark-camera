@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.FlashAuto
 import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -78,6 +79,7 @@ fun CameraScreen(
     onCaptureError: (String) -> Unit,
     onHeading: (HeadingSnapshot) -> Unit,
     onCycleFlash: () -> Unit,
+    onImported: (Uri) -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -107,6 +109,9 @@ fun CameraScreen(
     }
 
     val headingRepository = remember { HeadingRepository(context) }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri -> if (uri != null) onImported(uri) }
     DisposableEffect(lifecycleOwner, headingRepository) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -247,6 +252,13 @@ fun CameraScreen(
                             )
                         )
                     }) { Text("开启定位") }
+                }
+                Button(
+                    enabled = !uiState.isCapturing,
+                    onClick = { importLauncher.launch("image/*") },
+                ) {
+                    Icon(Icons.Default.PhotoLibrary, contentDescription = null)
+                    Text("相册", modifier = Modifier.padding(start = 8.dp))
                 }
                 Button(
                     enabled = hasCameraPermission && !uiState.isCapturing,
