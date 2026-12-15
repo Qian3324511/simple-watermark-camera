@@ -81,16 +81,16 @@ object WatermarkComposer {
             if (config.showAddress) {
                 WatermarkFormatter.formatAddress(location?.address)?.let { add(WatermarkLine("地点", it, icon = "📍")) }
             }
+            if (config.showCoordinates && location != null) {
+                val accuracy = WatermarkFormatter.formatAccuracy(location.accuracyMeters)
+                val value = listOfNotNull(WatermarkFormatter.formatCoordinates(location), accuracy).joinToString(" ")
+                add(WatermarkLine("坐标", value, icon = "🌐"))
+            }
             if (config.showHeading) {
                 metadata.heading?.let { add(WatermarkLine("方位", BearingFormatter.display(it), icon = "🧭")) }
             }
             if (config.showWeather) {
                 WatermarkFormatter.formatWeather(metadata.weather)?.let { add(WatermarkLine("天气", it, icon = "☀️")) }
-            }
-            if (config.showCoordinates && location != null) {
-                val accuracy = WatermarkFormatter.formatAccuracy(location.accuracyMeters)
-                val value = listOfNotNull(WatermarkFormatter.formatCoordinates(location), accuracy).joinToString(" ")
-                add(WatermarkLine("坐标", value, icon = "🌐"))
             }
             if (config.showAltitude) {
                 WatermarkFormatter.formatAltitude(location?.altitudeMeters)?.let { add(WatermarkLine("海拔", it, icon = "🏔️")) }
@@ -146,7 +146,7 @@ object WatermarkLayoutCalculator {
         } else 0
 
         val desiredHeight = padding * 2 + titleHeight + bigTimeHeight + lineHeight * lineCount.coerceAtLeast(1) + logoExtra
-        val maxHeight = (safeHeight * 0.70f).roundToInt().coerceAtLeast(1)
+        val maxHeight = (safeHeight * 0.85f).roundToInt().coerceAtLeast(1)
         val height = desiredHeight.coerceAtMost(maxHeight).coerceAtLeast(1)
         val margin = (shortEdge * 0.03f).roundToInt().coerceAtLeast(12)
         val width = (safeWidth - margin * 2).coerceAtLeast(1)
