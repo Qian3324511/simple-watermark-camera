@@ -81,6 +81,9 @@ object WatermarkComposer {
             if (config.showAddress) {
                 WatermarkFormatter.formatAddress(location?.address)?.let { add(WatermarkLine("地点", it, icon = "📍")) }
             }
+            if (config.showHeading) {
+                metadata.heading?.let { add(WatermarkLine("方位", BearingFormatter.display(it), icon = "🧭")) }
+            }
             if (config.showWeather) {
                 WatermarkFormatter.formatWeather(metadata.weather)?.let { add(WatermarkLine("天气", it, icon = "☀️")) }
             }
@@ -91,9 +94,6 @@ object WatermarkComposer {
             }
             if (config.showAltitude) {
                 WatermarkFormatter.formatAltitude(location?.altitudeMeters)?.let { add(WatermarkLine("海拔", it, icon = "🏔️")) }
-            }
-            if (config.showHeading) {
-                metadata.heading?.let { add(WatermarkLine("方位", BearingFormatter.display(it), icon = "🧭")) }
             }
         }
         return WatermarkContent(
