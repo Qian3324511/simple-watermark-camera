@@ -33,21 +33,21 @@ enum class FontSizeLevel(val scale: Float, val label: String) {
 }
 
 data class WatermarkConfig(
-    val title: String = "项目检查",
-    val showLogo: Boolean = true,
-    val logoSource: LogoSource = LogoSource.Company,
+    val title: String = "现场实拍",
+    val showLogo: Boolean = false,
+    val logoSource: LogoSource = LogoSource.None,
     val logoPosition: LogoPosition = LogoPosition.Above,
     val logoColorOption: LogoColorOption = LogoColorOption.Original,
     val opacityLevel: OpacityLevel = OpacityLevel.Full,
     val fontSizeLevel: FontSizeLevel = FontSizeLevel.Medium,
     val showTime: Boolean = true,
-    val showAddress: Boolean = false,
+    val showAddress: Boolean = true,
     val showWeather: Boolean = false,
-    val showCoordinates: Boolean = false,
-    val showAltitude: Boolean = false,
+    val showCoordinates: Boolean = true,
+    val showAltitude: Boolean = true,
     val showHeading: Boolean = true,
-    val saveOriginal: Boolean = true,
-    val writeGpsExif: Boolean = false,
+    val saveOriginal: Boolean = false,
+    val writeGpsExif: Boolean = true,
     val logoPath: String? = null,
 ) {
     companion object {
